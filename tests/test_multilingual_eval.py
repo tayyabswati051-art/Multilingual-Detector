@@ -1,4 +1,4 @@
-"""Safety and leakage checks for the isolated Roman Urdu clean evaluation."""
+"""Safety and leakage checks for multilingual model evaluation."""
 
 import tempfile
 import unittest
@@ -9,9 +9,9 @@ import json
 
 import pandas as pd
 
-import src.clean_eval as clean_eval
-from src.clean_eval import make_group_split, prepare_clean_records, train_and_evaluate
-from src.roman_urdu_train import LABEL_ORDER
+import src.multilingual_eval as multilingual_eval
+from src.multilingual_eval import make_group_split, prepare_clean_records, train_and_evaluate
+from src.model_features import LABEL_ORDER
 
 
 def _row(text, label, source_id, group_id, pair_id=""):
@@ -141,10 +141,10 @@ class CleanEvaluationSplitAndModelTests(unittest.TestCase):
             data_hash = hashlib.sha256(data_path.read_bytes()).hexdigest()
             manifest_hash = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
 
-            with patch.object(clean_eval, "DATA_DIR", data_dir), \
-                 patch.object(clean_eval, "MODEL_DIR", model_dir), \
-                 patch.object(clean_eval, "REPORT_DIR", report_dir):
-                result = clean_eval.retrain_existing_clean_evaluation()
+            with patch.object(multilingual_eval, "DATA_DIR", data_dir), \
+                 patch.object(multilingual_eval, "MODEL_DIR", model_dir), \
+                 patch.object(multilingual_eval, "REPORT_DIR", report_dir):
+                result = multilingual_eval.retrain_existing_clean_evaluation()
 
             self.assertEqual(result["train_rows"], len(train_idx))
             self.assertEqual(result["test_rows"], len(test_idx))

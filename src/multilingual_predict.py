@@ -9,9 +9,9 @@ import joblib
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# The Streamlit app uses the clean-evaluation models trained with the shared
+# The Streamlit app uses the saved multilingual model trained with the shared
 # language-aware preprocessing. Original and v1 artifacts remain preserved.
-MODEL_DIR = ROOT / "models" / "roman_urdu_v1_clean_eval"
+MODEL_DIR = ROOT / "models" / "multilingual"
 _URDU_SCRIPT = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]")
 _LATIN = re.compile(r"[A-Za-z]")
 _LETTER = re.compile(r"[A-Za-z\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]")
@@ -93,7 +93,7 @@ def input_type(text: str) -> str:
     return "ready"
 
 
-def load_roman_urdu_models(model_dir: str | Path = MODEL_DIR):
+def load_multilingual_artifacts(model_dir: str | Path = MODEL_DIR):
     """Load the active four-class vectorizer and Logistic Regression model."""
     model_dir = Path(model_dir)
     files = ["tfidf_vectorizer.joblib", "logistic_regression.joblib"]
@@ -110,7 +110,7 @@ def _result(input_kind: str, prediction: str | None, source: str, note: str,
             "decision_source": source, "note": note}
 
 
-def predict_four_class(text: str, vectorizer, logistic_regression) -> dict:
+def predict_multilingual(text: str, vectorizer, logistic_regression) -> dict:
     """Return a lexical, model, ambiguous, or insufficient prediction result.
 
     Existing response keys remain available. ``decision_source`` identifies

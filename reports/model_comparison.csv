@@ -1,4 +1,0 @@
-approach,accuracy,precision,recall,f1_score,abstentions,test_rows
-Multinomial Naive Bayes,1.000000,1.000000,1.000000,1.000000,0,1294
-Logistic Regression,1.000000,1.000000,1.000000,1.000000,0,1294
-Rule-based baseline,1.000000,1.000000,1.000000,1.000000,0,1294

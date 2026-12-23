@@ -1,4 +1,4 @@
-"""Build the separate four-label Roman Urdu v1 dataset and source audit."""
+"""Build the four-class multilingual dataset and source audit."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.roman_urdu_data import label_uci_text, prepare_code_switch, read_uci_zip, validate_and_group
+from src.multilingual_data import label_uci_text, prepare_code_switch, read_uci_zip, validate_and_group
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "data" / "raw" / "roman_urdu_v1"
-OUTPUT_DIR = ROOT / "data" / "processed" / "roman_urdu_v1"
+RAW = ROOT / "data" / "raw" / "multilingual"
+OUTPUT_DIR = ROOT / "data" / "processed" / "multilingual"
 
 
 def build_dataset() -> tuple[pd.DataFrame, dict]:
@@ -49,7 +49,7 @@ def build_dataset() -> tuple[pd.DataFrame, dict]:
         "source_language_counts": combined.groupby(["source", "language"]).size().unstack(fill_value=0).to_dict(),
         "split_groups": int(combined["split_group_id"].nunique()),
         "original_cleu_pairs": int(combined.loc[combined["source"].eq("cleu"), "pair_id"].nunique()),
-        "label_policy": "See data/roman_urdu_v1/SOURCES.md; UCI sentiment ignored; ambiguous UCI rows excluded.",
+        "label_policy": "See data/multilingual/SOURCES.md; UCI sentiment ignored; ambiguous UCI rows excluded.",
     }
     return combined, audit
 

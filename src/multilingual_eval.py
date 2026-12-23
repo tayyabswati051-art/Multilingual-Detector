@@ -1,6 +1,6 @@
-﻿"""Build, train, and evaluate an isolated leakage-safe Roman Urdu dataset copy.
+﻿"""Build, train, and evaluate the leakage-safe multilingual dataset.
 
-The existing Roman Urdu v1 files are read-only inputs. All outputs go into
+The prepared multilingual dataset is the read-only input. All outputs go into
 separate ``*_clean_eval`` directories, which must not already exist.
 """
 
@@ -15,16 +15,16 @@ import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.linear_model import LogisticRegression
 
-from src.roman_urdu_evaluate import _svg_confusion, calculate_metrics
-from src.roman_urdu_preprocessing import normalize_text
-from src.roman_urdu_train import LABEL_ORDER, build_vectorizer
+from src.model_metrics import _svg_confusion, calculate_metrics
+from src.multilingual_preprocessing import normalize_text
+from src.model_features import LABEL_ORDER, build_vectorizer
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DATA = ROOT / "data" / "processed" / "roman_urdu_v1" / "labeled.csv"
-DATA_DIR = ROOT / "data" / "processed" / "roman_urdu_v1_clean_eval"
-MODEL_DIR = ROOT / "models" / "roman_urdu_v1_clean_eval"
-REPORT_DIR = ROOT / "reports" / "roman_urdu_v1_clean_eval"
+SOURCE_DATA = ROOT / "data" / "processed" / "multilingual" / "labeled.csv"
+DATA_DIR = ROOT / "data" / "processed" / "multilingual_clean_eval"
+MODEL_DIR = ROOT / "models" / "multilingual"
+REPORT_DIR = ROOT / "reports" / "multilingual"
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
 
@@ -283,7 +283,7 @@ def retrain_existing_clean_evaluation() -> dict:
 
     This function does not write to the dataset, audit, excluded-row file, or
     split manifest. Only the clean-evaluation models, metadata, and reports are
-    refreshed; original and Roman Urdu v1 artifacts are not touched.
+    refreshed; original and multilingual artifacts are not touched.
     """
     dataset_path = DATA_DIR / "clean_labeled.csv"
     manifest_path = MODEL_DIR / "split_manifest.csv"
@@ -348,7 +348,7 @@ def run_clean_evaluation() -> dict:
     if existing:
         raise FileExistsError("Refusing to overwrite existing output directories: " + ", ".join(existing))
     if not SOURCE_DATA.is_file():
-        raise FileNotFoundError(f"V1 processed dataset not found: {SOURCE_DATA}")
+        raise FileNotFoundError(f"prepared multilingual dataset not found: {SOURCE_DATA}")
 
     source = pd.read_csv(SOURCE_DATA, dtype={"text": "string", "row_id": "string"})
     clean, excluded, audit = prepare_clean_records(source)
@@ -365,11 +365,11 @@ def run_clean_evaluation() -> dict:
     manifest.to_csv(MODEL_DIR / "split_manifest.csv", index=False, encoding="utf-8")
 
     metadata = {
-        "dataset_path": "data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv",
-        "source_dataset_path": "data/processed/roman_urdu_v1/labeled.csv",
+        "dataset_path": "data/processed/multilingual_clean_eval/clean_labeled.csv",
+        "source_dataset_path": "data/processed/multilingual/labeled.csv",
         "labels": LABEL_ORDER,
         "vectorizer_fit_on_training_rows_only": True,
-        "grouping_key_function": "src.roman_urdu_preprocessing.normalize_text",
+        "grouping_key_function": "src.multilingual_preprocessing.normalize_text",
         "split": split_info,
     }
     (MODEL_DIR / "training_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")

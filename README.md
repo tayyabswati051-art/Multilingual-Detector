@@ -1,34 +1,30 @@
-﻿# Multilingual Detector
+# Multilingual Detector
 
-A Python NLP application that detects **English**, **Urdu Script**, **Roman Urdu**, and **Mixed English + Roman Urdu** text. It demonstrates basic text preprocessing and uses Logistic Regression as its active machine-learning classifier.
+A Python NLP application that identifies **English**, **Urdu Script**, **Roman Urdu**, and **Mixed English + Urdu** text.
 
-**Assignment scope:** The supplied PDF lists *Language Detection (English vs Urdu)* as a project topic. The four-class implementation extends that topic with Roman Urdu and Mixed text. The PDF permits other relevant project topics subject to prior instructor approval, so confirm this extension with the instructor before final submission.
+The project uses one trained machine-learning classifier: **Logistic Regression**. Small language-evidence checks handle clear script or word-marker cases; these checks are rules, not a second machine-learning model.
 
 ## Objectives
 
-- Accept text and return a readable language prediction.
-- Demonstrate tokenization, stopword removal, English stemming and lemmatization, and text classification.
+- Accept text and display a clear language result.
+- Demonstrate tokenization, stopword removal, English stemming, lemmatization, and text classification.
 - Preserve Urdu script and Roman Urdu spelling during preprocessing.
 
 ## Project structure
 
 ```text
 app.py                         Streamlit application
-src/                           Preprocessing, prediction, data, training, and evaluation code
-data/                          Original and processed datasets plus source notes
-models/roman_urdu_v1_clean_eval/ Active four-class vectorizer and Logistic Regression model
-reports/roman_urdu_v1_clean_eval/ Active held-out evaluation and confusion matrix
-tests/                         Unit tests for preprocessing, data, prediction, and training
+src/                           Prediction, preprocessing, data, and evaluation code
+data/                          Dataset source notes and local input data
+models/multilingual/           Saved TF-IDF vectorizer and Logistic Regression model
+reports/multilingual/          Held-out evaluation and confusion matrix
+tests/                         Unit tests for the application and NLP pipeline
 requirements.txt               Python package requirements
 ```
 
-The original English/Urdu pipeline and the earlier Roman Urdu V1 files are retained as historical project work. The Streamlit app uses only the clean-evaluation four-class model directory above.
-
 ## Dataset
 
-The locally prepared dataset is `data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv`. It contains 18,444 labeled records. Dataset files are not committed to this repository; the source and labeling notes are documented below and in `data/roman_urdu_v1/SOURCES.md`.
-
-
+The prepared four-class dataset contains **18,444 labeled records**:
 
 | Class | Records |
 | --- | ---: |
@@ -37,46 +33,46 @@ The locally prepared dataset is `data/processed/roman_urdu_v1_clean_eval/clean_l
 | Roman Urdu | 9,853 |
 | Mixed | 2,043 |
 
-During preparation, 79 normalized-text groups had conflicting labels. Their connected components were excluded without guessing or changing labels, removing 158 records. The saved grouped split has 14,780 training records and 3,664 held-out test records. Dataset preparation outputs are local; the repository contains source notes rather than the processed CSV files.
+The dataset combines the Cross-Language English-Urdu Corpus (CLEU), the UCI Roman Urdu Data Set, and the Codesaviours code-switching dataset. UCI sentiment labels are not used as language labels. UCI language labels are assigned using documented marker rules; code-switch labels are aggregated from the source word tags. These labels are not all independently human-verified. Source, license, attribution, and labeling details are recorded in `data/multilingual/SOURCES.md` and `data/README.md`.
 
-The project combines CLEU English/Urdu pairs, the UCI Roman Urdu Data Set, and a Codesaviours code-switching dataset. The UCI sentiment field is not used as a language label. UCI labels were assigned using documented language-marker rules; code-switch labels were aggregated from the source's word tags. These are not all individually human-verified labels. The UCI source declares CC BY 4.0; the Codesaviours dataset card declares CC BY 4.0; CLEU requires attribution and states CC BY-NC-SA 4.0. See the source notes for provenance limits and required attribution. Public availability does not replace checking the upstream terms before reuse.
+Processed data files are local and are not committed to GitHub. The repository includes the saved model artifacts needed to run the application.
 
 ## NLP preprocessing
 
-The shared preprocessing in `src/roman_urdu_preprocessing.py` is used by the training vectorizer and the active prediction pipeline:
+The shared pipeline in `src/multilingual_preprocessing.py` is used by the training vectorizer and prediction code:
 
-- Unicode normalization, whitespace cleanup, and tokenization handle Latin and Urdu-script text.
+- Unicode normalization and tokenization handle Latin and Urdu-script text.
 - English and Urdu stopword lists are applied to their respective tokens.
 - English tokens use NLTK WordNet lemmatization followed by English stemming.
-- Roman Urdu spelling is retained; English stemming and lemmatization are not applied to Roman Urdu or Urdu-script tokens.
-- Character features retain normalized text patterns that can help represent Roman Urdu spelling variation.
+- Roman Urdu and Urdu-script tokens keep their original word forms.
+- Character TF-IDF features retain spelling patterns, including Roman Urdu variations.
 
-WordNet is a separate NLTK data download. The setup steps below install it into the project's virtual environment.
+## Machine-learning model and results
 
-## Logistic Regression and evaluation
+The application uses **Logistic Regression only** as its trained classifier. The model is stored in `models/multilingual/`. TF-IDF is fitted on training text only. A grouped train/test split keeps linked records and normalized duplicate text on the same side.
 
-`src/clean_eval.py` trains Logistic Regression using the saved clean-evaluation dataset and fixed split. TF-IDF is fitted on training text only. `GroupShuffleSplit` was used to select the split from 256 candidate splits with random seed 42. Groups connect existing `split_group_id` records, CLEU pair IDs, and identical nonempty keys from `normalize_text()`. This keeps linked records together and prevents normalized-text overlap across the split.
-
-The saved Logistic Regression evaluation in `reports/roman_urdu_v1_clean_eval/evaluation.json` uses the 3,664 held-out records:
+The saved evaluation in `reports/multilingual/evaluation.json` uses 3,664 held-out records:
 
 | Metric | Score |
 | --- | ---: |
-| Accuracy | 0.9604 |
-| Macro precision | 0.9494 |
-| Macro recall | 0.9395 |
-| Macro F1 | 0.9442 |
+| Accuracy | 96.04% |
+| Macro precision | 94.94% |
+| Macro recall | 93.95% |
+| Macro F1 | 94.42% |
 
-The confusion matrix is saved as `logistic_regression_confusion_matrix.svg`. These metrics describe the saved Logistic Regression classifier on this test set. The application can return an earlier result from its explicit language-evidence rules or input checks, so these scores are not a separate end-to-end evaluation of every application path. Training and test records share source families; the result does not establish generalization to entirely unseen sources.
+Accuracy is the share of all test examples predicted correctly. Macro F1 averages the F1 score across the four classes, giving each class equal weight. The confusion matrix is `reports/multilingual/logistic_regression_confusion_matrix.svg`.
+
+These scores describe the saved Logistic Regression classifier on the held-out test set. They are not a separate end-to-end score for the app's rule-based checks and input validation. The train and test sets share source families, so the results do not prove performance on entirely unseen sources.
 
 ## Install and run
 
-Use Python and the existing project requirements. No specific Python version is declared in the project configuration.
+Use Python and the packages in `requirements.txt`:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m nltk.downloader -d .venv\nltk_data wordnet
+python -m nltk.downloader wordnet
 streamlit run app.py
 ```
 
@@ -86,12 +82,14 @@ To run the unit tests:
 python -m unittest discover -s tests -v
 ```
 
-The app loads the saved model artifacts and does not train models when it starts. Re-running training or evaluation requires downloading/preparing the documented datasets first; the processed dataset files are not included in this repository.
+The app loads the saved model and does not train it at startup.
 
-## Limitations and references
+## Limitations and assignment scope
 
-Roman Urdu uses Latin letters and has many spelling variants. Its dataset labels include marker-based curation, and the code-switch source has incomplete upstream collection provenance. Mixed text can be difficult to label consistently. Short or ambiguous input may request more context. Model probabilities are estimates, not guarantees.
+Roman Urdu has many spelling variations. Some dataset labels use documented marker-based curation rather than independent human annotation. The Codesaviours source has incomplete upstream collection details. Mixed-language text can be difficult to label consistently, and very short or unclear input may require more context.
 
-Dataset references and source details: `data/README.md` and `data/roman_urdu_v1/SOURCES.md`. Historical project results are kept in their original report folders and are not compared with the active clean-evaluation result here.
+The assignment PDF lists **Language Detection (English vs Urdu)** as a project topic. This implementation extends that topic to four classes. The PDF also says a different relevant topic requires prior instructor approval; confirm that the four-class extension is acceptable to the instructor.
 
+## References
 
+Dataset sources and attribution details: `data/README.md` and `data/multilingual/SOURCES.md`. Tools used include Python, NLTK, scikit-learn, pandas, and Streamlit.
