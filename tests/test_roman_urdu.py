@@ -180,6 +180,20 @@ class RomanUrduPredictionTests(unittest.TestCase):
                 self.assertIsNone(result["confidence"])
                 self.assertEqual(result["decision_source"], "ambiguous")
 
+    def test_four_word_examples_are_detected_without_asking_for_more_text(self):
+        cases = [
+            ("hello how are you", "english"),
+            ("aap kaise ho yaar", "roman_urdu"),
+            ("hello kya haal ha", "mixed"),
+            ("میں آج اردو زبان پڑھتا ہوں", "urdu_script"),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                result = predict_four_class(text, None, None)
+                self.assertEqual(result["prediction"], expected)
+                self.assertNotEqual(result["input_type"], "ambiguous")
+                self.assertNotEqual(result["input_type"], "insufficient")
+
     def test_useful_short_sentences_are_not_all_rejected(self):
         english = predict_four_class("I agree.", None, None)
         roman = predict_four_class("Aap hain.", None, None)
