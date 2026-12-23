@@ -14,7 +14,8 @@ from src.multilingual_preprocessing import (
     preprocess_for_language_id,
     tokenize,
 )
-from src.model_features import LABEL_ORDER, build_vectorizer\nfrom src.multilingual_eval import make_group_split
+from src.model_features import LABEL_ORDER, build_vectorizer
+from src.multilingual_eval import make_group_split
 
 
 class FakeVectorizer:
