@@ -1,64 +1,6 @@
 {
   "test_rows": 3664,
   "training_rows_not_evaluated": 14780,
-  "naive_bayes": {
-    "accuracy": 0.8820960698689956,
-    "precision_macro": 0.8528800297925666,
-    "recall_macro": 0.8984670486226867,
-    "f1_macro": 0.8664194453907239,
-    "per_class": {
-      "english": {
-        "precision": 0.9747023809523809,
-        "recall": 0.9954407294832827,
-        "f1": 0.9849624060150376,
-        "support": 658
-      },
-      "urdu_script": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
-        "support": 641
-      },
-      "roman_urdu": {
-        "precision": 0.9529964747356052,
-        "recall": 0.8288196218702095,
-        "f1": 0.8865810330691446,
-        "support": 1957
-      },
-      "mixed": {
-        "precision": 0.48382126348228044,
-        "recall": 0.7696078431372549,
-        "f1": 0.5941343424787133,
-        "support": 408
-      }
-    },
-    "confusion_matrix": [
-      [
-        655,
-        0,
-        0,
-        3
-      ],
-      [
-        0,
-        641,
-        0,
-        0
-      ],
-      [
-        3,
-        0,
-        1622,
-        332
-      ],
-      [
-        14,
-        0,
-        80,
-        314
-      ]
-    ]
-  },
   "logistic_regression": {
     "accuracy": 0.9604257641921398,
     "precision_macro": 0.9493716020309508,
@@ -72,9 +14,9 @@
         "support": 658
       },
       "urdu_script": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
         "support": 641
       },
       "roman_urdu": {
@@ -114,64 +56,6 @@
         0,
         79,
         324
-      ]
-    ]
-  },
-  "rule_based": {
-    "accuracy": 0.9495087336244541,
-    "precision_macro": 0.9561427298717959,
-    "recall_macro": 0.8892704923255701,
-    "f1_macro": 0.9069472957648976,
-    "per_class": {
-      "english": {
-        "precision": 0.8781793842034806,
-        "recall": 0.9969604863221885,
-        "f1": 0.9338078291814946,
-        "support": 658
-      },
-      "urdu_script": {
-        "precision": 1.0,
-        "recall": 0.9984399375975039,
-        "f1": 0.9992193598750976,
-        "support": 641
-      },
-      "roman_urdu": {
-        "precision": 0.9550122249388753,
-        "recall": 0.99795605518651,
-        "f1": 0.9760119940029985,
-        "support": 1957
-      },
-      "mixed": {
-        "precision": 0.9913793103448276,
-        "recall": 0.5637254901960784,
-        "f1": 0.71875,
-        "support": 408
-      }
-    },
-    "confusion_matrix": [
-      [
-        656,
-        0,
-        1,
-        1
-      ],
-      [
-        0,
-        640,
-        0,
-        1
-      ],
-      [
-        4,
-        0,
-        1953,
-        0
-      ],
-      [
-        87,
-        0,
-        91,
-        230
       ]
     ]
   }
