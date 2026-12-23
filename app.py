@@ -1,4 +1,4 @@
-"""Simple Streamlit interface for the language detector."""
+"""Streamlit interface for the four-class language detector."""
 
 from __future__ import annotations
 
@@ -9,6 +9,14 @@ import streamlit as st
 from nltk.data import find
 
 from src.four_class_predict import load_roman_urdu_models, predict_four_class
+
+
+EXAMPLES = {
+    "Use English example": "I am learning English language.",
+    "Use Urdu example": "میں اردو زبان سیکھ رہا ہوں۔",
+    "Use Roman Urdu": "Main Urdu seekh raha hoon.",
+    "Use mixed example": "I am Urdu seekh raha hoon.",
+}
 
 
 @st.cache_resource
@@ -36,7 +44,12 @@ def main() -> None:
     st.title("Multilingual Detector")
     st.write("Enter text to detect its language.")
 
-    text = st.text_area("Enter text", height=150)
+    columns = st.columns(4)
+    for column, (label, example) in zip(columns, EXAMPLES.items()):
+        if column.button(label, use_container_width=True):
+            st.session_state["detector_text"] = example
+
+    text = st.text_area("Text to check", height=150, key="detector_text")
 
     if st.button("Detect Language", type="primary"):
         if not text.strip():
@@ -59,9 +72,9 @@ def main() -> None:
             return
 
         if result["input_type"] == "insufficient":
-            st.warning("Please enter more text.")
+            st.warning("Please enter at least a few words.")
         elif result["input_type"] == "ambiguous":
-            st.warning("Please enter a longer text sample.")
+            st.warning("The text is unclear. Please try a clearer sample.")
         else:
             labels = {
                 "english": "English",
