@@ -56,7 +56,7 @@ class CleanEvaluationPreparationTests(unittest.TestCase):
         self.assertEqual(audit["records_excluded_due_to_empty_normalized_components"], 2)
         self.assertEqual(len(clean), 2)
         self.assertEqual(len(excluded), 2)
-        self.assertEqual(excluded.multilingual_eval_group_id.nunique(), 2)
+        self.assertEqual(excluded.clean_eval_group_id.nunique(), 2)
 
     def test_conflicts_are_counted_across_full_input_not_only_old_test_overlap(self):
         rows = [
@@ -90,7 +90,7 @@ class CleanEvaluationSplitAndModelTests(unittest.TestCase):
         train_idx, test_idx, info = make_group_split(records)
         train, test = records.iloc[train_idx], records.iloc[test_idx]
 
-        self.assertFalse(set(train.multilingual_eval_group_id) & set(test.multilingual_eval_group_id))
+        self.assertFalse(set(train.clean_eval_group_id) & set(test.clean_eval_group_id))
         self.assertFalse(set(train.model_normalized_text) & set(test.model_normalized_text))
         train_pairs = set(train.pair_id.dropna().astype(str)) - {""}
         test_pairs = set(test.pair_id.dropna().astype(str)) - {""}
@@ -123,7 +123,7 @@ class CleanEvaluationSplitAndModelTests(unittest.TestCase):
         records = self._balanced_records().copy()
         train_idx, test_idx, _ = make_group_split(records)
         records["row_id"] = records.index.astype(str)
-        manifest = records[["row_id", "multilingual_eval_group_id", "model_normalized_text"]].copy()
+        manifest = records[["row_id", "clean_eval_group_id", "model_normalized_text"]].copy()
         manifest["split"] = "train"
         manifest.loc[test_idx, "split"] = "test"
 
@@ -144,7 +144,7 @@ class CleanEvaluationSplitAndModelTests(unittest.TestCase):
             with patch.object(multilingual_eval, "DATA_DIR", data_dir), \
                  patch.object(multilingual_eval, "MODEL_DIR", model_dir), \
                  patch.object(multilingual_eval, "REPORT_DIR", report_dir):
-                result = multilingual_eval.retrain_existing_multilingual_evaluation()
+                result = multilingual_eval.retrain_existing_clean_evaluation()
 
             self.assertEqual(result["train_rows"], len(train_idx))
             self.assertEqual(result["test_rows"], len(test_idx))
