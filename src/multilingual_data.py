@@ -1,4 +1,4 @@
-"""Source-aware curation for the separate Roman Urdu v1 dataset.
+"""Source-aware curation for the four-class multilingual dataset.
 
 UCI's sentiment column is deliberately ignored. Roman Urdu labels from UCI
 are weakly curated using the transparent marker rules below; ambiguous rows

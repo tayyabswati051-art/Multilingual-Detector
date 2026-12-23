@@ -1,6 +1,6 @@
 {
-  "dataset_path": "data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv",
-  "source_dataset_path": "data/processed/roman_urdu_v1/labeled.csv",
+  "dataset_path": "data/processed/multilingual_clean_eval/clean_labeled.csv",
+  "source_dataset_path": "data/processed/multilingual/labeled.csv",
   "labels": [
     "english",
     "urdu_script",
@@ -8,7 +8,7 @@
     "mixed"
   ],
   "vectorizer_fit_on_training_rows_only": true,
-  "grouping_key_function": "src.roman_urdu_preprocessing.normalize_text",
+  "grouping_key_function": "src.multilingual_preprocessing.normalize_text",
   "split": {
     "random_state": 42,
     "test_fraction_target": 0.2,

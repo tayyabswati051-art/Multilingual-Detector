@@ -1,7 +1,6 @@
-# Roman Urdu v1: data sources and label decisions
+# Multilingual Detector: data sources and label decisions
 
-This file records sources checked for this extension. The existing CLEU archive,
-clean CSV, models, reports, and figures are retained unchanged.
+This file records the sources and label decisions used for the multilingual extension. The CLEU archive and its original English/Urdu labels are retained as one source of the multilingual dataset.
 
 ## Included sources
 

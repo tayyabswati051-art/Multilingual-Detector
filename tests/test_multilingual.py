@@ -1,4 +1,4 @@
-"""Focused tests for Roman Urdu v1 data, preprocessing, and prediction logic."""
+"""Tests for multilingual data, preprocessing, prediction, and model loading."""
 
 import unittest
 from unittest.mock import patch
@@ -6,16 +6,16 @@ from unittest.mock import patch
 import pandas as pd
 
 from src.four_class_baseline import classify_four_class_rule
-from src.roman_urdu_data import label_uci_text, prepare_code_switch, validate_and_group
-from src.roman_urdu_evaluate import calculate_metrics
-from src.four_class_predict import MODEL_DIR, input_type, predict_four_class
-from src.roman_urdu_preprocessing import (
+from src.multilingual_data import label_uci_text, prepare_code_switch, validate_and_group
+from src.model_metrics import calculate_metrics
+from src.multilingual_predict import MODEL_DIR, input_type, predict_multilingual
+from src.multilingual_preprocessing import (
     lemmatize_english_token,
     normalize_text,
     preprocess_for_language_id,
     tokenize,
 )
-from src.roman_urdu_train import LABEL_ORDER, build_vectorizer, leakage_safe_split
+from src.model_features import LABEL_ORDER, build_vectorizer\nfrom src.multilingual_eval import make_group_split
 
 
 class FakeVectorizer:
@@ -36,7 +36,7 @@ class FakeClassifier:
         return [[0.1, 0.1, 0.7, 0.1]]
 
 
-class RomanUrduDataTests(unittest.TestCase):
+class MultilingualDataTests(unittest.TestCase):
     def test_uci_language_markers_never_use_sentiment(self):
         self.assertEqual(label_uci_text("Mujhe Python seekhni hai"), "roman_urdu")
         self.assertEqual(label_uci_text("Hello, aap kaise hain?"), "mixed")
@@ -91,20 +91,27 @@ class RomanUrduDataTests(unittest.TestCase):
 
     def test_group_split_keeps_all_labels_and_pairs_together(self):
         rows = []
-        for label in LABEL_ORDER:
-            for i in range(8):
-                group = f"pair-{i}" if label in {"english", "urdu_script"} else f"{label}-{i}"
-                rows.append({"language": label, "split_group_id": group,
-                             "pair_id": f"p-{i}" if label in {"english", "urdu_script"} else ""})
+        for i in range(16):
+            for label in LABEL_ORDER:
+                paired = label in {"english", "urdu_script"}
+                rows.append({
+                    "language": label,
+                    "clean_eval_group_id": f"pair-{i}" if paired else f"{label}-{i}",
+                    "model_normalized_text": f"{label} unique sample {i}",
+                    "pair_id": f"pair-{i}" if paired else "",
+                })
         frame = pd.DataFrame(rows)
-        train_idx, test_idx, info = leakage_safe_split(frame)
-        self.assertFalse(set(frame.iloc[train_idx].split_group_id) & set(frame.iloc[test_idx].split_group_id))
-        self.assertEqual(set(frame.iloc[test_idx].language), set(LABEL_ORDER))
-        self.assertEqual(info["groups_crossing_boundary"], 0)
-        self.assertEqual(info["cleu_pairs_crossing_boundary"], 0)
+        train_idx, test_idx, info = make_group_split(frame)
+        train, test = frame.iloc[train_idx], frame.iloc[test_idx]
+        self.assertFalse(set(train.clean_eval_group_id) & set(test.clean_eval_group_id))
+        self.assertFalse(set(train.model_normalized_text) & set(test.model_normalized_text))
+        self.assertFalse((set(train.pair_id) - {""}) & (set(test.pair_id) - {""}))
+        self.assertEqual(set(test.language), set(LABEL_ORDER))
+        self.assertEqual(info["group_overlap_count"], 0)
+        self.assertEqual(info["cleu_pair_overlap_count"], 0)
 
 
-class RomanUrduPreprocessingTests(unittest.TestCase):
+class MultilingualPreprocessingTests(unittest.TestCase):
     def test_unicode_normalization_keeps_both_scripts_and_tokens(self):
         text = "\uff21\uff21\uff30\u00a0\u06a9\u06cc\u0641\u06cc"
         self.assertEqual(normalize_text(text), "aap \u06a9\u06cc\u0641\u06cc")
@@ -120,7 +127,7 @@ class RomanUrduPreprocessingTests(unittest.TestCase):
     def test_missing_wordnet_has_a_helpful_setup_error(self):
         lemmatize_english_token.cache_clear()
         try:
-            with patch("src.roman_urdu_preprocessing._WORDNET_AVAILABLE", False):
+            with patch("src.multilingual_preprocessing._WORDNET_AVAILABLE", False):
                 with self.assertRaisesRegex(LookupError, "NLTK WordNet data is required"):
                     lemmatize_english_token("studies")
         finally:
@@ -132,7 +139,7 @@ class RomanUrduPreprocessingTests(unittest.TestCase):
 
     def test_urdu_script_does_not_go_through_english_morphology(self):
         text = "\u067e\u0691\u06be\u062a\u0627"
-        with patch("src.roman_urdu_preprocessing._english_feature_token",
+        with patch("src.multilingual_preprocessing._english_feature_token",
                    side_effect=AssertionError("English morphology received Urdu text")):
             self.assertEqual(preprocess_for_language_id(text), text)
 
@@ -152,7 +159,7 @@ class RomanUrduPreprocessingTests(unittest.TestCase):
         self.assertIs(parameters["char__preprocessor"], normalize_text)
 
 
-class RomanUrduPredictionTests(unittest.TestCase):
+class MultilingualPredictionTests(unittest.TestCase):
     def test_clear_language_regressions_use_general_word_cues(self):
         cases = [
             ("I am learning programming.", "english"),
@@ -165,7 +172,7 @@ class RomanUrduPredictionTests(unittest.TestCase):
         ]
         for text, expected in cases:
             with self.subTest(text=text):
-                result = predict_four_class(text, None, None)
+                result = predict_multilingual(text, None, None)
                 self.assertEqual(result["prediction"], expected)
                 self.assertEqual(result["decision_source"], "lexical_rule")
                 self.assertIsNone(result["confidence"])
@@ -174,7 +181,7 @@ class RomanUrduPredictionTests(unittest.TestCase):
         for text in ["hai", "main", "yes", "This"]:
             with self.subTest(text=text):
                 self.assertEqual(input_type(text), "ambiguous")
-                result = predict_four_class(text, None, None)
+                result = predict_multilingual(text, None, None)
                 self.assertEqual(result["input_type"], "ambiguous")
                 self.assertIsNone(result["prediction"])
                 self.assertIsNone(result["confidence"])
@@ -189,15 +196,15 @@ class RomanUrduPredictionTests(unittest.TestCase):
         ]
         for text, expected in cases:
             with self.subTest(text=text):
-                result = predict_four_class(text, None, None)
+                result = predict_multilingual(text, None, None)
                 self.assertEqual(result["prediction"], expected)
                 self.assertNotEqual(result["input_type"], "ambiguous")
                 self.assertNotEqual(result["input_type"], "insufficient")
 
     def test_useful_short_sentences_are_not_all_rejected(self):
-        english = predict_four_class("I agree.", None, None)
-        roman = predict_four_class("Aap hain.", None, None)
-        unclear = predict_four_class("Perhaps later.", None, None)
+        english = predict_multilingual("I agree.", None, None)
+        roman = predict_multilingual("Aap hain.", None, None)
+        unclear = predict_multilingual("Perhaps later.", None, None)
         self.assertEqual(english["prediction"], "english")
         self.assertEqual(roman["prediction"], "roman_urdu")
         self.assertEqual(unclear["input_type"], "ambiguous")
@@ -205,39 +212,39 @@ class RomanUrduPredictionTests(unittest.TestCase):
     def test_insufficient_input_is_rejected(self):
         for text in ["", "  ", "Hi", "123 !!!"]:
             with self.subTest(text=text):
-                result = predict_four_class(text, None, None)
+                result = predict_multilingual(text, None, None)
                 self.assertEqual(result["input_type"], "insufficient")
                 self.assertIsNone(result["prediction"])
                 self.assertEqual(result["decision_source"], "input_check")
 
     def test_mixed_script_requires_english_evidence(self):
-        mixed = predict_four_class("Hello \u0627\u0631\u062f\u0648", None, None)
-        unclear = predict_four_class("Aap \u0627\u0631\u062f\u0648", None, None)
+        mixed = predict_multilingual("Hello \u0627\u0631\u062f\u0648", None, None)
+        unclear = predict_multilingual("Aap \u0627\u0631\u062f\u0648", None, None)
         self.assertEqual(mixed["prediction"], "mixed")
         self.assertEqual(mixed["decision_source"], "lexical_rule")
         self.assertEqual(unclear["input_type"], "ambiguous")
 
     def test_model_source_and_probability_are_preserved_when_model_decides(self):
         model = FakeClassifier("english")
-        result = predict_four_class("quartz zeta novel widget", FakeVectorizer(), model)
+        result = predict_multilingual("quartz zeta novel widget", FakeVectorizer(), model)
         self.assertEqual(result["prediction"], "english")
         self.assertEqual(result["decision_source"], "model")
         self.assertAlmostEqual(result["confidence"], 0.1)
         self.assertIn("input_type", result)  # backward-compatible response key
 
         mixed_model = FakeClassifier("mixed")
-        result = predict_four_class("quartz zeta novel widget", FakeVectorizer(), mixed_model)
+        result = predict_multilingual("quartz zeta novel widget", FakeVectorizer(), mixed_model)
         self.assertEqual(result["input_type"], "ready")
         self.assertEqual(result["prediction"], "mixed")
         self.assertEqual(result["decision_source"], "model")
 
     def test_app_predictor_loads_the_clean_eval_artifact_folder(self):
-        self.assertEqual(MODEL_DIR.name, "roman_urdu_v1_clean_eval")
+        self.assertEqual(MODEL_DIR.name, "multilingual")
 
     def test_active_model_loader_returns_vectorizer_and_logistic_regression(self):
-        from src.four_class_predict import load_roman_urdu_models
+        from src.multilingual_predict import load_multilingual_artifacts
 
-        vectorizer, model = load_roman_urdu_models()
+        vectorizer, model = load_multilingual_artifacts()
         self.assertTrue(hasattr(vectorizer, "transform"))
         self.assertEqual(set(model.classes_), set(LABEL_ORDER))
 

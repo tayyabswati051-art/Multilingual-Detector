@@ -8,7 +8,7 @@ import nltk
 import streamlit as st
 from nltk.data import find
 
-from src.four_class_predict import load_roman_urdu_models, predict_four_class
+from src.multilingual_predict import load_multilingual_artifacts, predict_multilingual
 
 
 EXAMPLES = {
@@ -35,7 +35,7 @@ def ensure_wordnet():
 def load_saved_models():
     """Load the saved vectorizer and Logistic Regression classifier."""
     ensure_wordnet()
-    return load_roman_urdu_models()
+    return load_multilingual_artifacts()
 
 
 def main() -> None:
@@ -58,7 +58,7 @@ def main() -> None:
 
         try:
             vectorizer, classifier = load_saved_models()
-            result = predict_four_class(text, vectorizer, classifier)
+            result = predict_multilingual(text, vectorizer, classifier)
         except FileNotFoundError:
             st.error("The saved language detection model is not available.")
             return
