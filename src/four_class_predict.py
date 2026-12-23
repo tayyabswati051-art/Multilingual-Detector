@@ -19,11 +19,11 @@ _TOKEN = re.compile(r"[A-Za-z\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]+")
 
 # Runtime evidence is deliberately separate from UCI dataset-curation rules.
 # Ambiguous English homographs such as "main" are not reliable Roman Urdu cues.
-_ROMAN_URDU_MARKERS = set("aap ap apki apke apko kaise mein mujhe mujhy hain hai nahi nhi kya kia ka ki ke ko se aur bhi yeh ye woh wo tum tera meri mera raha rahi rha rhe hoon hun seekh seekhna seekhni ja jata jati kar karna kro kyun kyu jab tak ab kal aaj bhai acha achi bohat bahut zyada koi kuch allah apna apni uski unki itna itni gaya gye gaye ga gi jayenge theek ne".split())
+_ROMAN_URDU_MARKERS = set("aap ap apki apke apko kaise mein mujhe mujhy hain hai nahi nhi kya kia ka ki ke ko se aur bhi yeh ye woh wo tum tera meri mera raha rahi rha rhe hoon hun ho ha haal yaar seekh seekhna seekhni ja jata jati kar karna kro kyun kyu jab tak ab kal aaj bhai acha achi bohat bahut zyada koi kuch allah apna apni uski unki itna itni gaya gye gaye ga gi jayenge theek ne".split())
 _ENGLISH_CUES = set("i am is are was were be been being the a an this that these those you your we our they their he she it my his her what how when where why who do does did can could should would will have has had not and but because if then than to of in on at for from with about as by today yesterday tomorrow learn learning programming university library open until evening need finish assignment before class artificial intelligence changing healthcare think idea want become engineer agree go home good great hello hi please thank thanks sorry welcome everyone love nice very yes no check help call".split())
 _ENGLISH_GREETINGS = {"hello", "hi", "thanks", "thank", "please", "sorry", "welcome"}
 _MIN_LETTERS = 3
-_SHORT_CONTEXT_TOKEN_LIMIT = 3
+_SHORT_CONTEXT_TOKEN_LIMIT = 3  # Four-word inputs are eligible for model prediction.
 
 
 def _tokens(text: str) -> list[str]:
