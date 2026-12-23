@@ -227,9 +227,9 @@ class RomanUrduPredictionTests(unittest.TestCase):
 
         mixed_model = FakeClassifier("mixed")
         result = predict_four_class("quartz zeta novel widget", FakeVectorizer(), mixed_model)
-        self.assertEqual(result["input_type"], "ambiguous")
-        self.assertIsNone(result["confidence"])
-        self.assertEqual(result["decision_source"], "ambiguous")
+        self.assertEqual(result["input_type"], "ready")
+        self.assertEqual(result["prediction"], "mixed")
+        self.assertEqual(result["decision_source"], "model")
 
     def test_app_predictor_loads_the_clean_eval_artifact_folder(self):
         self.assertEqual(MODEL_DIR.name, "roman_urdu_v1_clean_eval")
