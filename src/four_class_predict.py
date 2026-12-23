@@ -136,16 +136,19 @@ def predict_four_class(text: str, vectorizer, logistic_regression) -> dict:
         probabilities = logistic_regression.predict_proba(features)[0]
         classes = list(map(str, logistic_regression.classes_))
 
-    _, roman_hits, english_hits, has_urdu_script, _ = _evidence(text)
-    if label == "mixed" and not (has_urdu_script and english_hits or len(roman_hits) >= 2 and english_hits):
-        return _result("ambiguous", None, "ambiguous",
-                       "The model suggested Mixed, but the text lacks clear evidence for both languages. Please add context.")
-    if label == "roman_urdu" and len(roman_hits) < 2:
-        return _result("ambiguous", None, "ambiguous",
-                       "The model suggested Roman Urdu, but the text lacks enough Roman Urdu markers. Please add context.")
-    if label == "urdu_script" and not has_urdu_script:
-        return _result("ambiguous", None, "ambiguous",
-                       "The model suggested Urdu script for Latin-only text. Please add context.")
+    tokens, roman_hits, english_hits, has_urdu_script, _ = _evidence(text)
+    # Four or more words provide enough context to return the classifier's
+    # best class instead of blocking the user with an ambiguity message.
+    if len(tokens) < 4:
+        if label == "mixed" and not (has_urdu_script and english_hits or len(roman_hits) >= 2 and english_hits):
+            return _result("ambiguous", None, "ambiguous",
+                           "The model suggested Mixed, but the text lacks clear evidence for both languages. Please add context.")
+        if label == "roman_urdu" and len(roman_hits) < 2:
+            return _result("ambiguous", None, "ambiguous",
+                           "The model suggested Roman Urdu, but the text lacks enough Roman Urdu markers. Please add context.")
+        if label == "urdu_script" and not has_urdu_script:
+            return _result("ambiguous", None, "ambiguous",
+                           "The model suggested Urdu script for Latin-only text. Please add context.")
 
     confidence = None
     if probabilities is not None and label in classes:
