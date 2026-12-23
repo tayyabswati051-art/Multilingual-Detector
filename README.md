@@ -1,6 +1,8 @@
 ﻿# Multilingual Detector
 
-A simple Python NLP project that detects **English**, **Urdu Script**, **Roman Urdu**, and **Mixed English + Roman Urdu** text. It demonstrates basic text preprocessing and uses Logistic Regression as its single active machine-learning classifier.
+A Python NLP application that detects **English**, **Urdu Script**, **Roman Urdu**, and **Mixed English + Roman Urdu** text. It demonstrates basic text preprocessing and uses Logistic Regression as its active machine-learning classifier.
+
+**Assignment scope:** The supplied PDF lists *Language Detection (English vs Urdu)* as a project topic. The four-class implementation extends that topic with Roman Urdu and Mixed text. The PDF permits other relevant project topics subject to prior instructor approval, so confirm this extension with the instructor before final submission.
 
 ## Objectives
 
