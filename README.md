@@ -26,7 +26,9 @@ The original English/Urdu pipeline and the earlier Roman Urdu V1 files are retai
 
 ## Dataset
 
-The active dataset is [`data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv`](data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv). It contains 18,444 labeled records:
+The locally prepared dataset is `data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv`. It contains 18,444 labeled records. Dataset files are not committed to this repository; the source and labeling notes are documented below and in `data/roman_urdu_v1/SOURCES.md`.
+
+
 
 | Class | Records |
 | --- | ---: |
@@ -35,7 +37,7 @@ The active dataset is [`data/processed/roman_urdu_v1_clean_eval/clean_labeled.cs
 | Roman Urdu | 9,853 |
 | Mixed | 2,043 |
 
-During preparation, 79 normalized-text groups had conflicting labels. Their connected components were excluded without guessing or changing labels, removing 158 records. The saved grouped split has 14,780 training records and 3,664 held-out test records. Dataset details, exclusions, and source notes are in `data/processed/roman_urdu_v1_clean_eval/` and `data/roman_urdu_v1/SOURCES.md`.
+During preparation, 79 normalized-text groups had conflicting labels. Their connected components were excluded without guessing or changing labels, removing 158 records. The saved grouped split has 14,780 training records and 3,664 held-out test records. Dataset preparation outputs are local; the repository contains source notes rather than the processed CSV files.
 
 The project combines CLEU English/Urdu pairs, the UCI Roman Urdu Data Set, and a Codesaviours code-switching dataset. The UCI sentiment field is not used as a language label. UCI labels were assigned using documented language-marker rules; code-switch labels were aggregated from the source's word tags. These are not all individually human-verified labels. The UCI source declares CC BY 4.0; the Codesaviours dataset card declares CC BY 4.0; CLEU requires attribution and states CC BY-NC-SA 4.0. See the source notes for provenance limits and required attribution. Public availability does not replace checking the upstream terms before reuse.
 
@@ -84,7 +86,7 @@ To run the unit tests:
 python -m unittest discover -s tests -v
 ```
 
-The app loads saved artifacts and does not train models when it starts. `python -m src.clean_eval` retrains the active Logistic Regression model using the existing fixed dataset and split, then refreshes its evaluation report; it is not needed to launch the application.
+The app loads the saved model artifacts and does not train models when it starts. Re-running training or evaluation requires downloading/preparing the documented datasets first; the processed dataset files are not included in this repository.
 
 ## Limitations and references
 
