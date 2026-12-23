@@ -57,14 +57,14 @@ WordNet is a separate NLTK data download. The setup steps below install it into 
 
 `src/clean_eval.py` trains Logistic Regression using the saved clean-evaluation dataset and fixed split. TF-IDF is fitted on training text only. `GroupShuffleSplit` was used to select the split from 256 candidate splits with random seed 42. Groups connect existing `split_group_id` records, CLEU pair IDs, and identical nonempty keys from `normalize_text()`. This keeps linked records together and prevents normalized-text overlap across the split.
 
-The saved Logistic Regression evaluation in `reports/roman_urdu_v1_clean_eval/evaluation.json` uses the 3,664 held-out records:
+The application uses one machine-learning classifier: Logistic Regression. Its saved evaluation in `reports/roman_urdu_v1_clean_eval/evaluation.json` uses the 3,664 held-out records:
 
 | Metric | Score |
 | --- | ---: |
-| Accuracy | 0.9604 |
-| Macro precision | 0.9494 |
-| Macro recall | 0.9395 |
-| Macro F1 | 0.9442 |
+| Accuracy | 0.9604 (96.04%) |
+| Macro precision | 0.9494 (94.94%) |
+| Macro recall | 0.9395 (93.95%) |
+| Macro F1 | 0.9442 (94.42%) |
 
 The confusion matrix is saved as `logistic_regression_confusion_matrix.svg`. These metrics describe the saved Logistic Regression classifier on this test set. The application can return an earlier result from its explicit language-evidence rules or input checks, so these scores are not a separate end-to-end evaluation of every application path. Training and test records share source families; the result does not establish generalization to entirely unseen sources.
 
@@ -92,6 +92,6 @@ The app loads the saved model artifacts and does not train models when it starts
 
 Roman Urdu uses Latin letters and has many spelling variants. Its dataset labels include marker-based curation, and the code-switch source has incomplete upstream collection provenance. Mixed text can be difficult to label consistently. Short or ambiguous input may request more context. Model probabilities are estimates, not guarantees.
 
-Dataset references and source details: `data/README.md` and `data/roman_urdu_v1/SOURCES.md`. Historical project results are kept in their original report folders and are not compared with the active clean-evaluation result here.
+Dataset references and source details: `data/README.md` and `data/roman_urdu_v1/SOURCES.md`. Historical experiment files remain in their original folders for project history; they are not used by the application. The active application uses Logistic Regression as its only machine-learning classifier.
 
 
