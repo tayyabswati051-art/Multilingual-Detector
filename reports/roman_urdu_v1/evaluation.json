@@ -1,0 +1,190 @@
+{
+  "naive_bayes": {
+    "accuracy": 0.8812968917470525,
+    "precision_macro": 0.8499306516139407,
+    "recall_macro": 0.8875414183303556,
+    "f1_macro": 0.8622552907863431,
+    "per_class": {
+      "english": {
+        "precision": 0.9676945668135095,
+        "recall": 0.9865269461077845,
+        "f1": 0.9770200148257969,
+        "support": 668
+      },
+      "urdu_script": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 648
+      },
+      "roman_urdu": {
+        "precision": 0.9447264523406655,
+        "recall": 0.8412857860371673,
+        "f1": 0.8900106269925611,
+        "support": 1991
+      },
+      "mixed": {
+        "precision": 0.4873015873015873,
+        "recall": 0.7223529411764706,
+        "f1": 0.5819905213270142,
+        "support": 425
+      }
+    },
+    "confusion_matrix": [
+      [
+        659,
+        0,
+        0,
+        9
+      ],
+      [
+        0,
+        648,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1675,
+        314
+      ],
+      [
+        20,
+        0,
+        98,
+        307
+      ]
+    ]
+  },
+  "logistic_regression": {
+    "accuracy": 0.9515005359056806,
+    "precision_macro": 0.9350502209387074,
+    "recall_macro": 0.9274893891125776,
+    "f1_macro": 0.9311666808895545,
+    "per_class": {
+      "english": {
+        "precision": 0.9834087481146304,
+        "recall": 0.9760479041916168,
+        "f1": 0.9797145003756574,
+        "support": 668
+      },
+      "urdu_script": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 648
+      },
+      "roman_urdu": {
+        "precision": 0.9558093346573983,
+        "recall": 0.9668508287292817,
+        "f1": 0.9612983770287141,
+        "support": 1991
+      },
+      "mixed": {
+        "precision": 0.800982800982801,
+        "recall": 0.7670588235294118,
+        "f1": 0.7836538461538461,
+        "support": 425
+      }
+    },
+    "confusion_matrix": [
+      [
+        652,
+        0,
+        0,
+        16
+      ],
+      [
+        0,
+        648,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1925,
+        65
+      ],
+      [
+        10,
+        0,
+        89,
+        326
+      ]
+    ]
+  },
+  "rule_based": {
+    "accuracy": 0.9426580921757771,
+    "precision_macro": 0.9470195669771108,
+    "recall_macro": 0.8775992918956974,
+    "f1_macro": 0.8947984029708907,
+    "per_class": {
+      "english": {
+        "precision": 0.8699080157687253,
+        "recall": 0.9910179640718563,
+        "f1": 0.9265220433869839,
+        "support": 668
+      },
+      "urdu_script": {
+        "precision": 1.0,
+        "recall": 0.9938271604938271,
+        "f1": 0.9969040247678018,
+        "support": 648
+      },
+      "roman_urdu": {
+        "precision": 0.9484732824427481,
+        "recall": 0.9984932194876946,
+        "f1": 0.9728407144604845,
+        "support": 1991
+      },
+      "mixed": {
+        "precision": 0.9696969696969697,
+        "recall": 0.5270588235294118,
+        "f1": 0.6829268292682927,
+        "support": 425
+      }
+    },
+    "confusion_matrix": [
+      [
+        662,
+        0,
+        3,
+        3
+      ],
+      [
+        0,
+        644,
+        0,
+        4
+      ],
+      [
+        3,
+        0,
+        1988,
+        0
+      ],
+      [
+        96,
+        0,
+        105,
+        224
+      ]
+    ]
+  },
+  "evaluation_protocol": {
+    "test_rows": 3732,
+    "training_rows_excluded": 14870,
+    "test_records_are_manifest_rows_only": true,
+    "vectorizer_fitted_on_train_only": true,
+    "split_groups_crossing_boundary": 0,
+    "original_cleu_pairs_crossing_boundary": 0,
+    "label_order": [
+      "english",
+      "urdu_script",
+      "roman_urdu",
+      "mixed"
+    ]
+  }
+}

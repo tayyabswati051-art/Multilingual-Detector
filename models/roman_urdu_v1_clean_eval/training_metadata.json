@@ -1,0 +1,42 @@
+{
+  "dataset_path": "data/processed/roman_urdu_v1_clean_eval/clean_labeled.csv",
+  "source_dataset_path": "data/processed/roman_urdu_v1/labeled.csv",
+  "labels": [
+    "english",
+    "urdu_script",
+    "roman_urdu",
+    "mixed"
+  ],
+  "vectorizer_fit_on_training_rows_only": true,
+  "grouping_key_function": "src.roman_urdu_preprocessing.normalize_text",
+  "split": {
+    "random_state": 42,
+    "test_fraction_target": 0.2,
+    "train_rows": 14780,
+    "test_rows": 3664,
+    "train_group_count": 11679,
+    "test_group_count": 2920,
+    "train_class_counts": {
+      "english": 2655,
+      "mixed": 1635,
+      "roman_urdu": 7896,
+      "urdu_script": 2594
+    },
+    "test_class_counts": {
+      "english": 658,
+      "mixed": 408,
+      "roman_urdu": 1957,
+      "urdu_script": 641
+    },
+    "group_overlap_count": 0,
+    "model_normalized_key_overlap_count": 0,
+    "cleu_pair_overlap_count": 0,
+    "class_distribution_l1_deviation": 0.0011719648950345302
+  },
+  "preprocessing": {
+    "word_features": "English stopwords, actual NLTK WordNet English lemmatization, then English stemming; Roman Urdu tokens preserved",
+    "character_features": "Full NFKC-normalized text retained for spelling patterns",
+    "same_vectorizer_for_training_and_prediction": true
+  },
+  "evaluation_test_rows": 3664
+}

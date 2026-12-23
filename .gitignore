@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.streamlit/secrets.toml
+models/*.joblib
+models/**/*.joblib
+!models/roman_urdu_v1_clean_eval/
+!models/roman_urdu_v1_clean_eval/*.joblib
+data/raw/
+data/processed/
