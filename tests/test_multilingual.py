@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from src.four_class_baseline import classify_four_class_rule
 from src.multilingual_data import label_uci_text, prepare_code_switch, validate_and_group
 from src.model_metrics import calculate_metrics
 from src.multilingual_predict import MODEL_DIR, input_type, predict_multilingual
