@@ -160,6 +160,11 @@ class MultilingualPreprocessingTests(unittest.TestCase):
 
 
 class MultilingualPredictionTests(unittest.TestCase):
+    def test_streamlit_app_entrypoint_imports(self):
+        import app
+
+        self.assertTrue(callable(app.main))
+
     def test_clear_language_regressions_use_general_word_cues(self):
         cases = [
             ("I am learning programming.", "english"),
@@ -238,7 +243,7 @@ class MultilingualPredictionTests(unittest.TestCase):
         self.assertEqual(result["prediction"], "mixed")
         self.assertEqual(result["decision_source"], "model")
 
-    def test_app_predictor_loads_the_clean_eval_artifact_folder(self):
+    def test_app_predictor_uses_the_multilingual_artifact_folder(self):
         self.assertEqual(MODEL_DIR.name, "multilingual")
 
     def test_active_model_loader_returns_vectorizer_and_logistic_regression(self):
