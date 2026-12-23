@@ -23,8 +23,8 @@ from src.model_features import LABEL_ORDER, build_vectorizer
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DATA = ROOT / "data" / "processed" / "multilingual" / "labeled.csv"
 DATA_DIR = ROOT / "data" / "processed" / "multilingual_clean_eval"
-MODEL_DIR = ROOT / "models" / "multilingual_clean_eval"
-REPORT_DIR = ROOT / "reports" / "multilingual_clean_eval"
+MODEL_DIR = ROOT / "models" / "multilingual"
+REPORT_DIR = ROOT / "reports" / "multilingual"
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
 
