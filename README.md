@@ -2,6 +2,8 @@
 
 A Python NLP application that identifies **English**, **Urdu Script**, **Roman Urdu**, and **Mixed English + Urdu** text.
 
+**Live Demo:** [Open Multilingual Detector](https://multilingual-detector-fmc5m3jvds2cvsmj3qmgdx.streamlit.app/)
+
 The project uses one trained machine-learning classifier: **Logistic Regression**. Small language-evidence checks handle clear script or word-marker cases; these checks are rules, not a second machine-learning model.
 
 ## Objectives
